@@ -1,25 +1,52 @@
-# 生日显示插件
+# 生日显示插件（增强版）
 
-这是一个 ClassIsland 插件，用于从 Excel 导入姓名与生日，并在主界面显示今日生日人数。
+这是一个 **ClassIsland 插件**，用于在主界面显示今日生日人数，并可在设置页**手动增删改人员信息**，同时提供**状态检测**与**生日提醒**。
 
-## Github项目主页
-
-https://github.com/jinzhiyuan0327/BirthdayIsland
-帮忙点个Star呗
-
-## 功能预览
-
-![功能预览](https://raw.githubusercontent.com/jinzhiyuan0327/BirthdayIsland/github/Pictures/1.png)
-![组件设置截图](https://raw.githubusercontent.com/jinzhiyuan0327/BirthdayIsland/github/Pictures/2.png)
-![导入内容截图](https://raw.githubusercontent.com/jinzhiyuan0327/BirthdayIsland/github/Pictures/3.png)
+> 本项目是 [PikaNova/BirthdayIsland](https://github.com/PikaNova/BirthdayIsland) 的**衍生增强版**。
+> 原项目用 GitHub CLI 辅助开发，本增强版在其基础上新增了下列功能。感谢原作者的 MIT 许可与开源精神。
 
 ## 功能
 
+### 基础（继承自原项目）
 - 从 Excel 导入姓名和生日
-- 自动保存生日数据到插件配置目录
-- 在 ClassIsland 主界面显示今日生日人数（可选显示姓名）
-- 在插件设置页查看、删除、清空生日数据
+- 自动保存生日数据到插件配置目录（`birthdays.json`）
+- 在 ClassIsland 主界面显示今日生日人数（可选显示姓名、显示最多人数）
 - 处理闰年 2 月 29 日生日（可配置非闰年显示规则）
+
+### 新增增强
+1. **设置页手动管理人员**
+   - 支持**添加**人员（姓名 + 生日 + 可选班级/备注）
+   - 支持**编辑**人员信息
+   - 支持**删除**人员、清空数据
+   - 与 Excel 导入的数据统一保存在同一份配置中
+
+2. **状态检测（“今天是否有人过生日”）**
+   - 新增一个可复用的状态条件 `今天是否有人过生日`
+   - 可像 ClassIsland 内置条件一样，被用于**基于触发器判断的场景**（例如界面/组件的“是否显示/隐藏”条件）
+   - **今天没有人过生日时，该状态为否**（默认不生效）
+
+3. **生日提醒（可放到时间表）**
+   - 新增一个**生日提醒提供方**
+   - 可选**上课时（进入时间表上课时间点）提醒**，或按**每日固定时刻提醒**
+   - 只有**今天有人过生日时才会触发**；今天无人过生日则默认不生效
+   - 可自定义遮罩文本、正文模板（`{names}` 占位）、是否显示姓名
+
+4. **组件自动隐藏**
+   - “今日生日”组件新增“今天无人过生日时自动隐藏”开关，开启后无生日时组件自动隐藏
+
+## 安装
+
+1. 下载 `BirthdayIsland.cipx` 插件包
+2. 打开 ClassIsland → 【应用设置】→【插件】，导入 `.cipx`
+3. 在【应用设置】→【组件】中把“今日生日”组件拖到主界面组件栏
+4. 在【提醒】设置里配置“生日提醒”提供方（可放在时间表）
+
+## 使用
+
+- **导入 Excel**：设置页 → “导入 Excel”
+- **手动添加/编辑/删除**：设置页 → “添加人员” / 列表每行的“编辑 / 删除”
+- **状态检测**：在界面/组件的“是否显示”条件中选择“今天是否有人过生日”
+- **生日提醒**：在【提醒】→“生日提醒”中启用并配置
 
 ## Excel 格式
 
@@ -30,35 +57,25 @@ https://github.com/jinzhiyuan0327/BirthdayIsland
 | 张三 | 2008-03-27 |
 | 李四 | 3月27日 |
 
-可自动识别的列名：
+可自动识别的列名：姓名 / 名字 / Name；生日 / 出生日期 / Birthday / BirthDate；（可选）班级 / Class；（可选）备注 / Remark。
 
-- 姓名列：姓名 / 名字 / Name
-- 生日列：生日 / 出生日期 / Birthday / BirthDate
-- （可选）班级列：班级 / Class
-- （可选）备注列：备注 / Remark
-
-支持的生日格式：
-
-- 2008-03-27
-- 2008/03/27
-- 03-27
-- 03/27
-- 3月27日
-- 2008年3月27日
-
-## 使用方法
-
-1. 安装插件
-2. 打开 ClassIsland 设置
-3. 进入“生日显示插件”
-4. 点击“导入 Excel”，选择 .xlsx 文件
-5. 在【应用设置】->【组件】中，将“今日生日”组件添加到主界面组件栏
-6. （可选）在组件设置中开启/关闭姓名显示，设置最多显示姓名数
+支持的生日格式：`2008-03-27`、`2008/03/27`、`03-27`、`03/27`、`3月27日`、`2008年3月27日`。
 
 ## 数据存储
 
-生日数据保存在插件配置目录下的 `birthdays.json`，启动时自动读取，导入/删除/清空后自动保存。
+生日数据保存在插件配置目录下的 `birthdays.json`，启动时自动读取，导入/添加/编辑/删除/清空后自动保存。
 
-## 开发说明
+## 开发
 
-使用Opus 4.8辅助开发
+- .NET 8 + Avalonia + FluentAvalonia
+- 插件 SDK：`ClassIsland.PluginSdk`（1.7.106.2-dev-v2）
+
+```
+dotnet build -c Release -p:CreateCipx=true
+```
+
+生成的插件包在 `cipx/BirthdayIsland.cipx`。
+
+## License
+
+MIT（沿用原项目 [PikaNova/BirthdayIsland](https://github.com/PikaNova/BirthdayIsland) 的许可）。

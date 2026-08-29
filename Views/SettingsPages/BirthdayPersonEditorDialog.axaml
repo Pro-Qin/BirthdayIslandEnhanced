@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:BirthdayIsland.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="BirthdayIsland.Views.SettingsPages.BirthdayPersonEditorDialog"
+        Title="编辑人员"
+        Width="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        x:DataType="vm:BirthdayPersonEditorViewModel">
+    <Design.DataContext>
+        <vm:BirthdayPersonEditorViewModel />
+    </Design.DataContext>
+    <StackPanel Margin="20" Spacing="12">
+        <TextBlock Text="姓名" FontWeight="SemiBold" />
+        <TextBox Text="{Binding Name, Mode=TwoWay}" Watermark="请输入姓名（必填）" />
+
+        <TextBlock Text="生日" FontWeight="SemiBold" />
+        <TextBox Text="{Binding BirthdayText, Mode=TwoWay}" Watermark="yyyy-MM-dd，如 2008-03-27" />
+
+        <TextBlock Text="班级（可选）" FontWeight="SemiBold" />
+        <TextBox Text="{Binding ClassName, Mode=TwoWay}" Watermark="如：高二（3）班" />
+
+        <TextBlock Text="备注（可选）" FontWeight="SemiBold" />
+        <TextBox Text="{Binding Remark, Mode=TwoWay}" Watermark="如：同桌、班长…" TextWrapping="Wrap" />
+
+        <TextBlock Text="{Binding Error}"
+                   Foreground="OrangeRed"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="取消" Click="OnCancelClick" />
+            <Button Content="确定"
+                    Click="OnConfirmClick"
+                    Classes="accent"
+                    IsEnabled="{Binding CanConfirm}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

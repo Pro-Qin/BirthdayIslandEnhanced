@@ -14,4 +14,8 @@ public partial class BirthdayComponentSettings : ObservableObject
     /// <summary>最多显示多少个姓名，超过则只显示人数。</summary>
     [ObservableProperty]
     private int _maxNameCount = 3;
+
+    /// <summary>今天没有人过生日时，是否自动隐藏组件（状态检测/是否隐藏）。</summary>
+    [ObservableProperty]
+    private bool _hideWhenNoBirthday = true;
 }

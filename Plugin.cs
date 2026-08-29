@@ -4,6 +4,8 @@ using ClassIsland.Core.Extensions.Registry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using BirthdayIsland.Services;
+using BirthdayIsland.Services.NotificationProviders;
+using BirthdayIsland.Services.Triggers;
 using BirthdayIsland.ViewModels;
 using BirthdayIsland.Views.Components;
 using BirthdayIsland.Views.SettingsPages;
@@ -28,6 +30,12 @@ public class Plugin : PluginBase
         // 注册主界面组件（带组件级设置控件）
         // 官方 API：AddComponent<TComponent, TSettingsControl>()
         services.AddComponent<BirthdayTodayComponent, BirthdayTodayComponentSettingsControl>();
+
+        // 注册“今天是否有人过生日”触发器（可作为设置里基于触发器判断的“是否隐藏”等条件）
+        services.AddTrigger<BirthdayTodayTrigger>();
+
+        // 注册生日提醒提供方（可放到时间表，今天没人过生日则默认不触发）
+        services.AddNotificationProvider<BirthdayReminderProvider, BirthdayReminderSettingsControl>();
     }
 
     // 注：本机 SDK（ClassIslandPluginSdkVersion = 1.7.106.2-dev-v2）的 PluginBase

@@ -19,5 +19,10 @@
 		<TextBlock Text="超过该数量时只显示“今日生日：N 人”。"
                    Opacity="0.7"
                    TextWrapping="Wrap" />
+		<ToggleSwitch Content="今天无人过生日时自动隐藏"
+                      IsChecked="{Binding HideWhenNoBirthday}" />
+		<TextBlock Text="开启后，今天没有人过生日时组件会自动隐藏（状态检测）。"
+                   Opacity="0.7"
+                   TextWrapping="Wrap" />
 	</StackPanel>
 </ci:ComponentBase>

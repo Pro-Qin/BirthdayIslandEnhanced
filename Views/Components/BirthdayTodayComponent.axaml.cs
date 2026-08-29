@@ -12,10 +12,10 @@ using ClassIsland.Core.Attributes;
 namespace BirthdayIsland.Views.Components;
 
 [ComponentInfo(
-    "6F3C2B91-6A41-4B7E-9E2C-2C9C4B0B1A77", // 组件唯一 GUID（如复制本项目请自行重新生成）
+    "7D606C59-8F08-44EB-AC4F-71FA2A70A09E", // 组件唯一 GUID（fork 后重新生成，避免与原插件冲突）
     "今日生日",
     "\uE9B0",
-    "在主界面显示今日过生日的人数，可选显示姓名。"
+    "在主界面显示今日过生日的人数，可选显示姓名；今天无人过生日时可自动隐藏。"
 )]
 public partial class BirthdayTodayComponent : ComponentBase<BirthdayComponentSettings>
 {
@@ -65,10 +65,18 @@ public partial class BirthdayTodayComponent : ComponentBase<BirthdayComponentSet
             int count = today.Count;
             bool showNames = Settings?.ShowNames ?? true;
             int maxNames = Settings?.MaxNameCount ?? 3;
+            bool hideWhenNoBirthday = Settings?.HideWhenNoBirthday ?? true;
 
             if (count == 0)
+            {
                 textBlock.Text = "🎂 今日生日：0 人";
-            else if (showNames && count <= maxNames)
+                IsVisible = !hideWhenNoBirthday;
+                return;
+            }
+
+            IsVisible = true;
+
+            if (showNames && count <= maxNames)
                 textBlock.Text = $"🎂 今日生日：{string.Join("、", today.Select(p => p.Name))}";
             else
                 textBlock.Text = $"🎂 今日生日：{count} 人";

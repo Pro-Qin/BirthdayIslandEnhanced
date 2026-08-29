@@ -22,6 +22,12 @@ public partial class BirthdaySettingsPageViewModel : ObservableObject
     /// <summary>由设置页在加载后注入，用于弹出确认对话框。返回 true 表示确认。</summary>
     public Func<string, string, Task<bool>>? ConfirmAsync { get; set; }
 
+    /// <summary>
+    /// 由设置页在加载后注入，用于弹出“人员编辑”对话框。
+    /// 传入要编辑的人员（可为 null 表示新增），返回确认后的人员；取消返回 null。
+    /// </summary>
+    public Func<BirthdayPerson?, Task<BirthdayPerson?>>? EditPersonAsync { get; set; }
+
     public ObservableCollection<BirthdayPerson> People => _dataService.People;
 
     public ObservableCollection<BirthdayPerson> TodayBirthdays { get; } = new();
@@ -116,6 +122,43 @@ public partial class BirthdaySettingsPageViewModel : ObservableObject
 
         _dataService.RemovePerson(person);
         StatusMessage = $"已删除：{person.Name}";
+    }
+
+    [RelayCommand]
+    private async Task AddPersonAsync()
+    {
+        if (EditPersonAsync == null)
+        {
+            StatusMessage = "无法打开人员编辑窗口。";
+            return;
+        }
+
+        var person = await EditPersonAsync(null);
+        if (person == null)
+            return; // 用户取消
+
+        _dataService.AddPerson(person);
+        StatusMessage = $"已添加：{person.Name}";
+    }
+
+    [RelayCommand]
+    private async Task EditPersonAsync2(BirthdayPerson? person)
+    {
+        if (person == null || EditPersonAsync == null)
+            return;
+
+        var updated = await EditPersonAsync(person);
+        if (updated == null)
+            return; // 用户取消
+
+        // 把编辑结果写回原对象并落盘
+        person.Name = updated.Name;
+        person.Birthday = updated.Birthday;
+        person.RawBirthday = updated.RawBirthday;
+        person.ClassName = updated.ClassName;
+        person.Remark = updated.Remark;
+        _dataService.UpdatePerson(person);
+        StatusMessage = $"已修改：{person.Name}";
     }
 
     [RelayCommand]

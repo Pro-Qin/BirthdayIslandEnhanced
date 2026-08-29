@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:BirthdayIsland.Models"
+             x:Class="BirthdayIsland.Views.SettingsPages.BirthdayReminderSettingsControl"
+             x:DataType="models:BirthdayReminderSettings">
+    <StackPanel Spacing="8" Margin="4">
+        <ToggleSwitch Content="启用生日提醒" IsChecked="{Binding Enabled}" />
+        <ToggleSwitch Content="上课时提醒（时间表）" IsChecked="{Binding TriggerOnClassStart}" />
+        <StackPanel Orientation="Horizontal" Spacing="8"
+                    IsVisible="{Binding !TriggerOnClassStart}">
+            <TextBlock Text="每日提醒时间" VerticalAlignment="Center" />
+            <TextBox Text="{Binding ReminderTime, Mode=TwoWay}" Width="80"
+                     Watermark="HH:mm" />
+        </StackPanel>
+        <ToggleSwitch Content="显示生日者姓名" IsChecked="{Binding ShowNames}" />
+        <TextBox Text="{Binding MaskText, Mode=TwoWay}" Watermark="遮罩文本" />
+        <TextBox Text="{Binding OverlayText, Mode=TwoWay}" Watermark="正文模板，可用 {names} 占位"
+                 TextWrapping="Wrap" />
+        <TextBlock Text="今天没有人过生日时，提醒默认不生效。"
+                   Opacity="0.7"
+                   TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

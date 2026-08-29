@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
+using BirthdayIsland.Models;
 using BirthdayIsland.ViewModels;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
@@ -28,9 +30,10 @@ public partial class BirthdaySettingsPage : SettingsPageBase
         _viewModel = viewModel;
         DataContext = _viewModel;
 
-        // 注入文件选择器与确认对话框（需要 TopLevel，故在加载后再注入）。
+        // 注入文件选择器、确认对话框与人员编辑对话框（需要 TopLevel，故在加载后再注入）。
         _viewModel.PickFilesAsync = PickFilesAsync;
         _viewModel.ConfirmAsync = ConfirmAsync;
+        _viewModel.EditPersonAsync = EditPersonAsync;
     }
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
@@ -67,5 +70,16 @@ public partial class BirthdaySettingsPage : SettingsPageBase
         };
         var result = await dialog.ShowAsync();
         return result == ContentDialogResult.Primary;
+    }
+
+    private async Task<BirthdayPerson?> EditPersonAsync(BirthdayPerson? source)
+    {
+        var owner = this.VisualRoot as Window;
+        if (owner == null)
+            return null;
+
+        var dialog = new BirthdayPersonEditorDialog(source);
+        await dialog.ShowDialog(owner);
+        return dialog.Result;
     }
 }

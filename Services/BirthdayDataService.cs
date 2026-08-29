@@ -56,6 +56,63 @@ public class BirthdayDataService
             Save();
     }
 
+    /// <summary>新增一个人。若同名已存在，则更新其信息并存盘。</summary>
+    public void AddPerson(BirthdayPerson person)
+    {
+        // 更新 RawBirthday 为空时用解析后的日期补一个可读文本，便于展示。
+        NormalizeRawBirthday(person);
+
+        var existing = People.FirstOrDefault(p =>
+            string.Equals(p.Name, person.Name, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            existing.Birthday = person.Birthday;
+            existing.RawBirthday = person.RawBirthday;
+            existing.ClassName = person.ClassName;
+            existing.Remark = person.Remark;
+        }
+        else
+        {
+            People.Add(person);
+        }
+
+        Save();
+    }
+
+    /// <summary>更新指定人员的信息（按对象引用或姓名匹配），用于编辑后落盘。</summary>
+    public void UpdatePerson(BirthdayPerson person)
+    {
+        NormalizeRawBirthday(person);
+
+        // 优先按引用匹配；否则按姓名（不区分大小写）匹配。
+        var existing = People.Contains(person)
+            ? person
+            : People.FirstOrDefault(p =>
+                string.Equals(p.Name, person.Name, StringComparison.OrdinalIgnoreCase));
+
+        if (existing != null)
+        {
+            existing.Birthday = person.Birthday;
+            existing.RawBirthday = person.RawBirthday;
+            existing.ClassName = person.ClassName;
+            existing.Remark = person.Remark;
+        }
+        else
+        {
+            People.Add(person);
+        }
+
+        Save();
+    }
+
+    private static void NormalizeRawBirthday(BirthdayPerson person)
+    {
+        if (string.IsNullOrWhiteSpace(person.RawBirthday))
+        {
+            person.RawBirthday = person.Birthday.ToString("yyyy-M-d");
+        }
+    }
+
     public void Clear()
     {
         People.Clear();
